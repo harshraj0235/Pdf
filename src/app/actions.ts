@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { createSession, destroySession, hashPassword, requireUser, verifyPassword } from "@/lib/auth";
 import { HANDLE_RE, uniqueSlug } from "@/lib/slug";
 import { isCurrency, toMinorUnits, minimumCharge } from "@/lib/money";
-import { newKey, storage } from "@/lib/storage";
+import { COVER_KEY_RE, FILE_KEY_RE, newKey, storage } from "@/lib/storage";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { libraryLinksEmail, sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -123,19 +123,37 @@ export async function saveProduct(_: FormState, fd: FormData): Promise<FormState
   };
 
   const file = fd.get("file");
-  if (file instanceof File && file.size > 0) {
+  const uploadedFile = String(fd.get("uploadedFileKey") || "");
+  if (uploadedFile) {
+    // Uploaded directly from the browser to blob storage.
+    if (!FILE_KEY_RE(user.id).test(uploadedFile)) return { error: "Invalid file upload" };
+    const st = await storage().stat(uploadedFile);
+    if (!st) return { error: "Upload not found. Please try again." };
+    if (existing?.fileKey && existing.fileKey !== uploadedFile) await storage().delete(existing.fileKey).catch(() => {});
+    Object.assign(data, {
+      fileKey: uploadedFile,
+      fileName: String(fd.get("uploadedFileName") || uploadedFile.split("/").pop()).slice(0, 200),
+      fileType: st.contentType || "application/octet-stream",
+      fileSize: st.size,
+    });
+  } else if (file instanceof File && file.size > 0) {
     if (file.size > MAX_FILE) return { error: "File is larger than 500 MB" };
-    const key = newKey("files", file.name);
+    const key = newKey("files", user.id, file.name);
     await storage().put(key, new Uint8Array(await file.arrayBuffer()), file.type || "application/octet-stream");
     if (existing?.fileKey) await storage().delete(existing.fileKey).catch(() => {});
     Object.assign(data, { fileKey: key, fileName: file.name.slice(0, 200), fileType: file.type || "application/octet-stream", fileSize: file.size });
   }
 
   const cover = fd.get("cover");
-  if (cover instanceof File && cover.size > 0) {
+  const uploadedCover = String(fd.get("uploadedCoverKey") || "");
+  if (uploadedCover) {
+    if (!COVER_KEY_RE(user.id).test(uploadedCover) || !(await storage().stat(uploadedCover))) return { error: "Invalid cover upload" };
+    if (existing?.coverKey && existing.coverKey !== uploadedCover) await storage().delete(existing.coverKey).catch(() => {});
+    data.coverKey = uploadedCover;
+  } else if (cover instanceof File && cover.size > 0) {
     if (cover.size > MAX_COVER) return { error: "Cover image must be under 5 MB" };
     if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(cover.type)) return { error: "Cover must be PNG, JPEG, WebP or GIF" };
-    const key = newKey("covers", cover.name);
+    const key = newKey("covers", user.id, cover.name);
     await storage().put(key, new Uint8Array(await cover.arrayBuffer()), cover.type);
     if (existing?.coverKey) await storage().delete(existing.coverKey).catch(() => {});
     data.coverKey = key;

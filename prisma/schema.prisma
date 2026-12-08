@@ -1,5 +1,5 @@
-// SQLite for local development. For production change provider to "postgresql"
-// and point DATABASE_URL at your Postgres database. The schema works on both.
+// Provider is set by scripts/prepare-db.mjs: SQLite locally (DATABASE_URL=file:...),
+// Postgres when DATABASE_URL is postgres://... (e.g. on Vercel with Neon).
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,6 +7,7 @@ generator client {
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+  
 }
 
 model User {

@@ -59,3 +59,4 @@ code.key { font-size: 18px; padding: 6px 10px; background: #f5f5f4; border-radiu
 .tabs { display: flex; gap: 8px; margin: 12px 0; }
 .tabs button { flex: 1; }
 .dash main { min-width: 0; overflow-x: auto; }
+.demo-banner { background: #fef3c7; color: #92400e; text-align: center; font-size: 14px; padding: 6px 12px; }

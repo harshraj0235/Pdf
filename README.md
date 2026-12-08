@@ -42,8 +42,14 @@ Open http://localhost:3000, create a store, add a product, and buy it with **Tes
 npm test
 ```
 
-## Deploy
-See the go-live checklist in [`docs/PLAN.md`](docs/PLAN.md). In short: Postgres + S3/R2 + Stripe Connect + Razorpay Route + Resend, set `ALLOW_TEST_PAYMENTS=false`, then deploy with the `Dockerfile` or any Node host.
+## Deploy to Vercel
+1. Import the repo in Vercel (framework: Next.js, defaults are fine).
+2. In the project's **Storage** tab, create and connect a **Neon Postgres** database (sets `DATABASE_URL`) and a **private Blob store** (sets `BLOB_READ_WRITE_TOKEN`).
+3. Set `AUTH_SECRET` (`openssl rand -base64 48`), and your Stripe / Razorpay / Resend keys. Leave `ALLOW_TEST_PAYMENTS` unset (or `false`) in production.
+4. Deploy. The build picks Postgres automatically and syncs the schema; files upload straight from the browser to Blob and are downloaded through expiring signed links.
+
+## Deploy anywhere else
+Use the `Dockerfile` with Postgres and any S3-compatible bucket (`STORAGE_DRIVER=s3`). See the go-live checklist in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Stack
 Next.js 15 (App Router, server actions) · Prisma 6 · Stripe 18 · Razorpay · pdf-lib · S3-compatible storage · Vitest

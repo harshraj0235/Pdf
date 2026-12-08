@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import ProductForm from "@/components/ProductForm";
+import { storageDriver } from "@/lib/storage";
 
 export const metadata = { title: "Edit product" };
 
@@ -13,7 +14,7 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
   return (
     <>
       <h1>Edit product</h1>
-      <ProductForm product={product} />
+      <ProductForm product={product} directUploadUserId={storageDriver() === "blob" ? user.id : null} />
     </>
   );
 }
