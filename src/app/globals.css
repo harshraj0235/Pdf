@@ -9,7 +9,7 @@ a:hover { text-decoration: underline; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 .narrow { max-width: 460px; margin: 48px auto; padding: 0 20px; }
-.nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.nav { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; flex-wrap: wrap; gap: 8px; }
 .nav .logo { font-weight: 800; font-size: 20px; color: var(--fg); }
 .nav .links { display: flex; gap: 16px; align-items: center; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
@@ -42,15 +42,15 @@ th { color: var(--muted); font-weight: 600; }
 .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #f5f5f4; color: var(--muted); }
 .badge.green { background: #dcfce7; color: var(--ok); }
 .badge.red { background: #fee2e2; color: var(--err); }
-.dash { display: grid; grid-template-columns: 200px 1fr; gap: 28px; padding: 24px 0 60px; }
+.dash { display: grid; grid-template-columns: 200px 1fr; gap: 28px; padding-top: 24px; padding-bottom: 60px; }
 .dash nav a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--fg); }
 .dash nav a:hover { background: #f5f5f4; text-decoration: none; }
 @media (max-width: 760px) { .dash { grid-template-columns: 1fr; } .dash nav { display: flex; flex-wrap: wrap; gap: 4px; } }
 .cover { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px; background: linear-gradient(135deg,#e0e7ff,#fae8ff); display: block; }
-.product-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; padding: 24px 0 60px; }
+.product-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; padding-top: 24px; padding-bottom: 60px; }
 @media (max-width: 860px) { .product-layout { grid-template-columns: 1fr; } }
 .price { font-size: 30px; font-weight: 800; }
-.hero { padding: 72px 0 40px; text-align: center; }
+.hero { padding-top: 72px; padding-bottom: 40px; text-align: center; }
 .hero h1 { font-size: clamp(34px, 6vw, 58px); letter-spacing: -0.02em; }
 .hero p { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0 auto 28px; }
 .prose { white-space: pre-wrap; }
@@ -58,3 +58,4 @@ th { color: var(--muted); font-weight: 600; }
 code.key { font-size: 18px; padding: 6px 10px; background: #f5f5f4; border-radius: 8px; letter-spacing: .05em; }
 .tabs { display: flex; gap: 8px; margin: 12px 0; }
 .tabs button { flex: 1; }
+.dash main { min-width: 0; overflow-x: auto; }
