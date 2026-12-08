@@ -1,0 +1,116 @@
+// SQLite for local development. For production change provider to "postgresql"
+// and point DATABASE_URL at your Postgres database. The schema works on both.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String
+  name               String
+  handle             String    @unique
+  bio                String?
+  // Stripe Connect (Express) account that receives the seller's money
+  stripeAccountId    String?
+  stripeChargesOn    Boolean   @default(false)
+  // Razorpay Route linked account (acc_xxx) that receives INR payouts
+  razorpayAccountId  String?
+  createdAt          DateTime  @default(now())
+  products           Product[]
+  orders             Order[]
+  coupons            Coupon[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  sellerId      String
+  seller        User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  slug          String   @unique
+  title         String
+  description   String
+  // FILE | LINK | LICENSE
+  kind          String   @default("FILE")
+  // Price in the smallest currency unit (cents / paise)
+  price         Int
+  currency      String   @default("usd")
+  payWhatYouWant Boolean @default(false)
+  // Minimum price for pay-what-you-want (smallest unit)
+  minPrice      Int      @default(0)
+  // Storage key of the deliverable file (FILE)
+  fileKey       String?
+  fileName      String?
+  fileType      String?
+  fileSize      Int?
+  // Watermark PDFs with the buyer's email (FILE + application/pdf)
+  stampPdf      Boolean  @default(true)
+  // Destination URL revealed after purchase (LINK)
+  linkUrl       String?
+  coverKey      String?
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  orders        Order[]
+  views         Int      @default(0)
+
+  @@index([sellerId])
+}
+
+model Coupon {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  code        String
+  percentOff  Int
+  maxUses     Int?
+  uses        Int      @default(0)
+  expiresAt   DateTime?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([sellerId, code])
+}
+
+model Order {
+  id              String    @id @default(cuid())
+  productId       String
+  product         Product   @relation(fields: [productId], references: [id])
+  sellerId        String
+  seller          User      @relation(fields: [sellerId], references: [id])
+  buyerEmail      String
+  buyerName       String?
+  amount          Int
+  currency        String
+  platformFee     Int       @default(0)
+  couponCode      String?
+  // stripe | razorpay | test
+  provider        String
+  // Checkout session id / razorpay order id
+  providerRef     String?   @unique
+  // Payment intent id / razorpay payment id
+  paymentRef      String?
+  // PENDING | PAID | REFUNDED | DISPUTED | FAILED
+  status          String    @default("PENDING")
+  licenseKey      String?   @unique
+  downloadCount   Int       @default(0)
+  // Secret used in buyer-facing library links
+  accessToken     String    @unique
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([sellerId, status])
+  @@index([buyerEmail])
+}
+
+// Idempotency log for payment webhooks
+model WebhookEvent {
+  id         String   @id
+  provider   String
+  type       String
+  createdAt  DateTime @default(now())
+}
